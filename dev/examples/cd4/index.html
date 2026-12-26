@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Longitudinal model · MargLikeMCMCOutput.jl</title><meta name="title" content="Longitudinal model · MargLikeMCMCOutput.jl"/><meta property="og:title" content="Longitudinal model · MargLikeMCMCOutput.jl"/><meta property="twitter:title" content="Longitudinal model · MargLikeMCMCOutput.jl"/><meta name="description" content="Documentation for MargLikeMCMCOutput.jl."/><meta property="og:description" content="Documentation for MargLikeMCMCOutput.jl."/><meta property="twitter:description" content="Documentation for MargLikeMCMCOutput.jl."/><meta property="og:url" content="https://compbayes.github.io/MargLikeMCMCOutput.jl/examples/cd4/"/><meta property="twitter:url" content="https://compbayes.github.io/MargLikeMCMCOutput.jl/examples/cd4/"/><link rel="canonical" href="https://compbayes.github.io/MargLikeMCMCOutput.jl/examples/cd4/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">MargLikeMCMCOutput.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../method/">Method</a></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="../logit/">Logit regression</a></li><li class="is-active"><a class="tocitem" href>Longitudinal model</a><ul class="internal"><li><a class="tocitem" href="#Data"><span>Data</span></a></li><li><a class="tocitem" href="#Prior"><span>Prior</span></a></li><li><a class="tocitem" href="#Multiple-blocks"><span>Multiple blocks</span></a></li><li><a class="tocitem" href="#Single-block"><span>Single block</span></a></li><li><a class="tocitem" href="#Marginal-likelihoods"><span>Marginal likelihoods</span></a></li><li><a class="tocitem" href="#Inefficiency-factors"><span>Inefficiency factors</span></a></li><li><a class="tocitem" href="#The-prior-as-printed"><span>The prior as printed</span></a></li></ul></li><li><a class="tocitem" href="../epilepsy/">Poisson random effects model</a></li></ul></li><li><a class="tocitem" href="../../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Examples</a></li><li class="is-active"><a href>Longitudinal model</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Longitudinal model</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/compbayes/MargLikeMCMCOutput.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/compbayes/MargLikeMCMCOutput.jl/blob/main/examples/cd4.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Longitudinal-model"><a class="docs-heading-anchor" href="#Longitudinal-model">Longitudinal model</a><a id="Longitudinal-model-1"></a><a class="docs-heading-anchor-permalink" href="#Longitudinal-model" title="Permalink"></a></h1><p>This example replicates Section 3.2 of Chib and Jeliazkov (2001): a Gaussian mixed-effects model for repeated CD4 counts. The same marginal likelihood is estimated in two ways. The first sampler has three Gibbs blocks and latent random effects, and the second a single Metropolis-Hastings block with the random effects and <span>$\beta$</span> integrated out.</p><pre><code class="language-julia hljs">using MargLikeMCMCOutput, DelimitedFiles, Distributions, ForwardDiff, LinearAlgebra, Optim, Random</code></pre><h2 id="Data"><a class="docs-heading-anchor" href="#Data">Data</a><a id="Data-1"></a><a class="docs-heading-anchor-permalink" href="#Data" title="Permalink"></a></h2><p>The data are from a clinical trial of the drugs didanosine (ddI) and zalcitabine (ddC) in 467 patients with HIV (Goldman et al., 1996), as distributed in the R package JM. The response is the square root of the CD4 count, measured at up to five times: 0, 2, 6, 12 and 18 months after study entry. The columns in the file are the patient, the time, the response, an indicator for ddI and an indicator for AIDS at baseline.</p><pre><code class="language-julia hljs">cd4 = readdlm(joinpath(pkgdir(MargLikeMCMCOutput), &quot;examples&quot;, &quot;data&quot;, &quot;cd4.csv&quot;), &#39;,&#39;, Float64; header = true)[1]
+patients = [cd4[cd4[:, 1] .== i, :] for i in unique(cd4[:, 1])]
+length(patients), size(cd4, 1)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(467, 1405)</code></pre><p>The model for the <span>$n_i$</span> measurements of patient <span>$i$</span> is</p><p class="math-container">\[y_i = X_i \beta + W_i b_i + \varepsilon_i, \qquad \varepsilon_i \sim N(0, \sigma^2 I_{n_i}),
+\qquad b_i \sim N(0, D),\]</p><p>where the rows of <span>$W_i$</span> are <span>$(1, t_{ij})$</span> and <span>$X_i = (W_i, d_i W_i, a_i W_i)$</span>, with <span>$d_i$</span> the indicator for ddI and <span>$a_i$</span> the one for AIDS.</p><p>Patients with the same measurement times and indicators have the same <span>$X_i$</span> and <span>$W_i$</span>. They are collected in a group, with one patient in each column of <span>$Y$</span>.</p><pre><code class="language-julia hljs">design(patient) = patient[:, [2, 4, 5]]
+data = map(unique(design.(patients))) do group
+    times, d, a = eachcol(group)
+    W = [ones(length(times)) times]
+    (; W, X = [W d .* W a .* W], Y = stack(p[:, 3] for p in patients if design(p) == group))
+end
+length(data)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">44</code></pre><h2 id="Prior"><a class="docs-heading-anchor" href="#Prior">Prior</a><a id="Prior-1"></a><a class="docs-heading-anchor-permalink" href="#Prior" title="Permalink"></a></h2><p>The prior is <span>$\beta \sim N(\beta_0, B_0)$</span>, <span>$D^{-1} \sim W(\rho_0, R_0/\rho_0)$</span> and <span>$\sigma^2 \sim IG(\nu_0/2, \delta_0/2)$</span>, with <span>$\beta_0 = (10, 0, 0, 0, -3, 0)&#39;$</span>, <span>$\rho_0 = 24$</span>, <span>$R_0 = \text{diag}(0.25, 16)$</span>, <span>$\nu_0 = 6$</span> and <span>$\delta_0 = 400$</span>.</p><div class="admonition is-warning" id="The-prior-in-the-paper-caf6a05b45866508"><header class="admonition-header">The prior in the paper<a class="admonition-anchor" href="#The-prior-in-the-paper-caf6a05b45866508" title="Permalink"></a></header><div class="admonition-body"><p>The paper prints <span>$B_0 = \text{diag}(2^2, 1^2, 0.1^2, 1^2, 1^2, 1^2)$</span>. With that prior, both samplers give a log marginal likelihood of <span>$-3578.13$</span>, and not the <span>$-3577.57$</span> in Table 2. The difference is far larger than the numerical standard errors. With the second and third variances swapped, so that the small variance is on the time trend, both samplers agree with Table 2. We therefore believe that the printed <span>$B_0$</span> has a typo, and use the swapped one. The last section has the result for the printed prior.</p></div></div><pre><code class="language-julia hljs">make_prior(sd) = (
+    β = MvNormal([10.0, 0, 0, 0, -3, 0], Diagonal(sd .^ 2)),
+    Dinv = Wishart(24, Matrix(Diagonal([0.25, 16.0])) / 24),
+    σ² = InverseGamma(6 / 2, 400 / 2),
+)
+prior = make_prior([2.0, 0.1, 1, 1, 1, 1])</code></pre><h2 id="Multiple-blocks"><a class="docs-heading-anchor" href="#Multiple-blocks">Multiple blocks</a><a id="Multiple-blocks-1"></a><a class="docs-heading-anchor-permalink" href="#Multiple-blocks" title="Permalink"></a></h2><p>With the random effects integrated out, <span>$y_i \sim N(X_i\beta, \Omega_i)$</span> where <span>$\Omega_i = \sigma^2 I + W_i D W_i&#39;$</span>, and the full conditional of <span>$\beta$</span> is normal.</p><pre><code class="language-julia hljs">Ω(g, Dinv, σ²) = Symmetric(σ² * I + g.W * inv(Dinv) * g.W&#39;)
+
+function β_posterior(Dinv, σ², data, prior)
+    precision = invcov(prior.β)
+    shift = precision * mean(prior.β)
+    for g in data
+        ΩinvX = Ω(g, Dinv, σ²) \ g.X
+        precision += size(g.Y, 2) * g.X&#39; * ΩinvX
+        shift += ΩinvX&#39; * vec(sum(g.Y; dims = 2))
+    end
+    B = inv(Symmetric(precision))
+    return MvNormal(B * shift, B)
+end
+β_conditional(state, data, prior) = β_posterior(state.Dinv, state.σ², data, prior)</code></pre><p>The random effects are independent and normal given everything else. They are stored as one matrix for each group, and the object returned by their full conditional only needs a <code>rand</code>.</p><pre><code class="language-julia hljs">struct RandomEffects{T}
+    groups::Vector{T}    # the means, with one column per patient, and the covariance matrix V
+end
+Base.rand(rng::AbstractRNG, d::RandomEffects) =
+    [g.means + cholesky(g.V).L * randn(rng, size(g.means)) for g in d.groups]
+
+function b_conditional(state, data, prior)
+    return RandomEffects(map(data) do g
+        V = inv(Symmetric(state.Dinv + g.W&#39;g.W / state.σ²))
+        (; means = V * g.W&#39; * (g.Y .- g.X * state.β) / state.σ², V)
+    end)
+end
+
+function Dinv_conditional(state, data, prior)
+    ρ₀, S₀ = params(prior.Dinv)
+    n = sum(size(b, 2) for b in state.b)
+    return Wishart(ρ₀ + n, Matrix(Symmetric(inv(inv(S₀) + sum(b * b&#39; for b in state.b)))))
+end
+
+function σ²_conditional(state, data, prior)
+    a, b = params(prior.σ²)
+    ssr = sum(sum(abs2, g.Y .- g.X * state.β - g.W * bᵢ) for (g, bᵢ) in zip(data, state.b))
+    return InverseGamma(a + sum(length(g.Y) for g in data) / 2, b + ssr / 2)
+end</code></pre><p>The posterior ordinate is decomposed as in the paper,</p><p class="math-container">\[\pi(D^{-1*}, \sigma^{2*}, \beta^* \mid y) = \pi(D^{-1*} \mid y)\, \pi(\sigma^{2*} \mid y, D^*)\,
+  \pi(\beta^* \mid y, D^*, \sigma^{2*}),\]</p><p>so the blocks are given in that order. The full conditional of <span>$\beta$</span> has the random effects integrated out. This is allowed since the latent variables are updated right after the last block, which makes the two updates a joint draw of <span>$(\beta, b)$</span>.</p><pre><code class="language-julia hljs">normal_loglik(β, Dinv, σ², data) = sum(sum(logpdf(MvNormal(g.X * β, Ω(g, Dinv, σ²)), g.Y)) for g in data)
+
+multiple = MCMCModel(
+    blocks = (Dinv = Dinv_conditional, σ² = σ²_conditional, β = β_conditional),
+    latents = (b = b_conditional,),
+    loglik = (θ, data) -&gt; normal_loglik(θ.β, θ.Dinv, θ.σ², data),
+    logprior = (θ, prior) -&gt; logpdf(prior.Dinv, θ.Dinv) + logpdf(prior.σ², θ.σ²) + logpdf(prior.β, θ.β),
+)
+init = (Dinv = mean(prior.Dinv), σ² = 4.0, β = mean(prior.β))</code></pre><h2 id="Single-block"><a class="docs-heading-anchor" href="#Single-block">Single block</a><a id="Single-block-1"></a><a class="docs-heading-anchor-permalink" href="#Single-block" title="Permalink"></a></h2><p>The density of the data with <span>$\beta$</span> integrated out as well follows from the basic marginal likelihood identity,</p><p class="math-container">\[f(y \mid D, \sigma^2) = \frac{\phi(\hat\beta \mid \beta_0, B_0) \prod_i \phi(y_i \mid X_i \hat\beta, \Omega_i)}
+  {\phi(\hat\beta \mid \hat\beta, B_n)},\]</p><p>where <span>$\hat\beta$</span> and <span>$B_n$</span> are the mean and covariance matrix of the full conditional of <span>$\beta$</span>. The four parameters in <span>$\psi = (D^{-1}_{11}, D^{-1}_{12}, D^{-1}_{22}, \sigma^2)$</span> are sampled in one block. The prior density is zero outside the support, where <span>$D^{-1}$</span> is not positive definite or <span>$\sigma^2$</span> is negative.</p><pre><code class="language-julia hljs">unpack(ψ) = ([ψ[1] ψ[2]; ψ[2] ψ[3]], ψ[4])
+insupport(ψ) = ((Dinv, σ²) = unpack(ψ); isposdef(Dinv) &amp;&amp; σ² &gt; 0)
+
+function collapsed_loglik(ψ, data, prior)
+    insupport(ψ) || return -Inf
+    Dinv, σ² = unpack(ψ)
+    posterior = β_posterior(Dinv, σ², data, prior)
+    β̂ = mean(posterior)
+    return normal_loglik(β̂, Dinv, σ², data) + logpdf(prior.β, β̂) - logpdf(posterior, β̂)
+end
+
+function collapsed_logprior(ψ, prior)
+    insupport(ψ) || return -Inf
+    Dinv, σ² = unpack(ψ)
+    return logpdf(prior.Dinv, Dinv) + logpdf(prior.σ², σ²)
+end</code></pre><p>The proposal is tailored: a multivariate <span>$t$</span> centered at the posterior mode, with the inverse of the negative Hessian there as scale matrix. The paper does not give its degrees of freedom for this example. We use 15, as in the paper&#39;s Section 3.3. The likelihood depends on the prior, since <span>$\beta$</span> is integrated out, so the model is built for a given prior.</p><pre><code class="language-julia hljs">function single_block(data, prior)
+    logposterior(ψ) = collapsed_loglik(ψ, data, prior) + collapsed_logprior(ψ, prior)
+    mode = Optim.minimizer(optimize(ψ -&gt; -logposterior(ψ), [0.25, 0.0, 16.0, 4.0], NelderMead()))
+    V = inv(Symmetric(-ForwardDiff.hessian(logposterior, mode)))
+    proposal = MvTDist(15, mode, Matrix(V))
+    model = MCMCModel(
+        blocks = (ψ = MetropolisHastings((state, data, prior) -&gt; proposal),),
+        loglik = (θ, data) -&gt; collapsed_loglik(θ.ψ, data, prior),
+        logprior = (θ, prior) -&gt; collapsed_logprior(θ.ψ, prior),
+    )
+    return model, (ψ = mode,)
+end
+single, single_init = single_block(data, prior)</code></pre><h2 id="Marginal-likelihoods"><a class="docs-heading-anchor" href="#Marginal-likelihoods">Marginal likelihoods</a><a id="Marginal-likelihoods-1"></a><a class="docs-heading-anchor-permalink" href="#Marginal-likelihoods" title="Permalink"></a></h2><p>The numbers to the right are from Table 2 in the paper, with numerical standard errors in parentheses. As in the paper, the numerical standard errors use 40 lags.</p><pre><code class="language-julia hljs">table2 = [
+    5_000 =&gt; ((-3577.551, 0.028), (-3577.578, 0.009)),
+    10_000 =&gt; ((-3577.565, 0.020), (-3577.566, 0.006)),
+    20_000 =&gt; ((-3577.575, 0.014), (-3577.574, 0.006)),
+]
+show_estimate(m, nse) = string(round(m; digits = 3), &quot; (&quot;, round(nse; digits = 3), &quot;)&quot;)
+
+rng = Xoshiro(2001)
+results = map(table2) do (ndraws, paper)
+    estimates = (chibjeliazkov(rng, multiple, data, prior, init; ndraws, lags = 40),
+        chibjeliazkov(rng, single, data, prior, single_init; ndraws, lags = 40))
+    for (scheme, e, p) in zip((&quot;multiple&quot;, &quot;single  &quot;), estimates, paper)
+        println(scheme, &quot;  M = J = &quot;, rpad(ndraws, 6), &quot;  &quot;, show_estimate(e.logmarglik, e.nse),
+            &quot;   paper: &quot;, show_estimate(p...))
+    end
+    estimates
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">multiple  M = J = 5000    -3577.598 (0.025)   paper: -3577.551 (0.028)
+single    M = J = 5000    -3577.575 (0.008)   paper: -3577.578 (0.009)
+multiple  M = J = 10000   -3577.593 (0.019)   paper: -3577.565 (0.02)
+single    M = J = 10000   -3577.595 (0.005)   paper: -3577.566 (0.006)
+multiple  M = J = 20000   -3577.579 (0.014)   paper: -3577.575 (0.014)
+single    M = J = 20000   -3577.584 (0.004)   paper: -3577.574 (0.006)</code></pre><h2 id="Inefficiency-factors"><a class="docs-heading-anchor" href="#Inefficiency-factors">Inefficiency factors</a><a id="Inefficiency-factors-1"></a><a class="docs-heading-anchor-permalink" href="#Inefficiency-factors" title="Permalink"></a></h2><p>The scheme with the smaller numerical standard error is also the one that is more efficient for simulating the parameters, as in Figure 2 of the paper. The inefficiency factors for <span>$D_{11}$</span>, <span>$D_{12}$</span>, <span>$D_{22}$</span> and <span>$\sigma^2$</span> are</p><pre><code class="language-julia hljs">parameters(Dinv, σ²) = (D = inv(Dinv); [D[1, 1], D[1, 2], D[2, 2], σ²])
+factors(draws) = [round(inefficiency(x); digits = 1) for x in eachrow(stack(draws))]
+
+multiple_draws = mcmc(rng, multiple, data, prior, init; ndraws = 10_000, burnin = 1_000)
+single_draws = mcmc(rng, single, data, prior, single_init; ndraws = 10_000, burnin = 1_000)
+(multiple = factors([parameters(θ.Dinv, θ.σ²) for θ in multiple_draws]),
+    single = factors([parameters(unpack(θ.ψ)...) for θ in single_draws]))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(multiple = [2.0, 5.6, 8.8, 3.2], single = [1.8, 1.9, 2.1, 1.9])</code></pre><h2 id="The-prior-as-printed"><a class="docs-heading-anchor" href="#The-prior-as-printed">The prior as printed</a><a id="The-prior-as-printed-1"></a><a class="docs-heading-anchor-permalink" href="#The-prior-as-printed" title="Permalink"></a></h2><p>With <span>$B_0$</span> as printed in the paper, the estimate is more than half a unit lower than in Table 2.</p><pre><code class="language-julia hljs">printed = make_prior([2.0, 1, 0.1, 1, 1, 1])
+chibjeliazkov(rng, single_block(data, printed)[1], data, printed, single_init; ndraws = 5_000, lags = 40)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">ChibJeliazkovEstimate(log marginal likelihood = -3578.133, NSE = 0.0084)</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../logit/">« Logit regression</a><a class="docs-footer-nextpage" href="../epilepsy/">Poisson random effects model »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 26 December 2026 21:42">Saturday 26 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

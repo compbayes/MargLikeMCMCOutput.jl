@@ -36,6 +36,25 @@ end
             @test 0 < e.nse < 0.05
             @test abs(e.logmarglik - exact) < 4 * e.nse
         end
+
+        # Sampling with a poor proposal and estimating with another
+        randomwalk = (s, y, κ) -> Normal(s.μ, 0.1)
+        independence = (s, y, κ) -> Normal(mean(y), 0.4)
+        separate = estimate(MetropolisHastings(randomwalk; ordinate = independence))
+        @test abs(separate.logmarglik - exact) < 4 * separate.nse
+        @test separate.nse < estimate(MetropolisHastings(randomwalk)).nse
+
+        # Existing draws, here independent draws from the posterior. The proposal is not used.
+        draws = [(μ = rand(rng, posterior(nothing, y, κ)),) for _ in 1:10_000]
+        unused(s, y, κ) = error("the sampling proposal should not be used")
+        model(update) = MCMCModel(; blocks = (μ = update,), loglik, logprior)
+        for ordinate in (randomwalk, independence), θstar in (posteriormean, posteriormode, (μ = 1.0,))
+            e = chibjeliazkov(rng, model(MetropolisHastings(unused; ordinate)), y, κ, draws; θstar)
+            @test 0 < e.nse < 0.05
+            @test abs(e.logmarglik - exact) < 4 * e.nse
+        end
+        @test chibjeliazkov(rng, model(posterior), y, κ, draws).logmarglik ≈ exact
+        @test chibjeliazkov(model(MetropolisHastings(independence)), y, κ, draws) isa ChibJeliazkovEstimate
     end
 
     @testset "proposals outside the support" begin
@@ -88,6 +107,19 @@ end
             @test sum(e.logordinates) ≈ e.loglik + e.logprior - e.logmarglik
         end
 
+        # Separate proposals for sampling and estimation in every block
+        separate = map(mh, (β₁ = 0.5, β₂ = 0.5, σ² = 0.8)) do step, scale
+            center(s) = step === mh.β₁ ? s.β₁ : s.β₂
+            ordinate = step === mh.σ² ? (s, data, prior) -> LogNormal(log(s.σ²), scale) :
+                (s, data, prior) -> Normal(center(s), scale)
+            MetropolisHastings(step.proposal; ordinate)
+        end
+        model = MCMCModel(; blocks = separate, loglik, logprior)
+        e = chibjeliazkov(rng, model, data, prior, init)
+        @test abs(e.logmarglik - exact) < 4 * e.nse
+        # Existing draws are not enough with several blocks
+        @test_throws ArgumentError chibjeliazkov(rng, model, data, prior, [init, init])
+
         # The identity holds at any point, given as a function of the draws or directly
         model = MCMCModel(; blocks = mh, loglik, logprior)
         θstar = (β₁ = 0.8, β₂ = -0.3, σ² = 1.2)
@@ -128,6 +160,15 @@ end
             @test 0 < e.nse < 0.1
             @test abs(e.logmarglik - exact) < 4 * e.nse
         end
+        # A separate proposal for estimation, tailored to the full conditional given the latent data
+        μ_tailored(s, y, prior) = Normal(sum(s.z) / (n + s.ω / 4), 1.2 * sqrt(s.ω / (n + s.ω / 4)))
+        separate = MetropolisHastings(μ_step.proposal; ordinate = μ_tailored, logkernel)
+        model = MCMCModel(; blocks = (μ = separate, ω = ω_step), latents = (z = z_conditional,), loglik, logprior)
+        e = chibjeliazkov(rng, model, y, nothing, (μ = 0.0, ω = 1.0); ndraws = 50_000)
+        @test abs(e.logmarglik - exact) < 4 * e.nse
+        # Existing draws are not enough with latent data
+        latent = MCMCModel(; blocks = (μ = μ_step,), latents = (z = z_conditional,), loglik, logprior)
+        @test_throws ArgumentError chibjeliazkov(rng, latent, y, nothing, [(μ = 0.0,)])
         # The default kernel is wrong with latent data
         @test_throws ArgumentError MCMCModel(; blocks = (μ = MetropolisHastings(μ_step.proposal), ω = ω_step),
             latents = (z = z_conditional,), loglik, logprior)

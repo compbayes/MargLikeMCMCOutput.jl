@@ -44,6 +44,11 @@ where ``E_1`` is over the posterior and ``E_2`` over the proposal ``q(\theta^*, 
 The first is estimated by an average over the posterior draws, and the second by an average over
 draws from the proposal at ``\theta^*``. Everything needed is already part of the sampler.
 
+The equality above holds for any proposal density ``q``, as long as it is the same one everywhere,
+including in ``\alpha``. It does not have to be the one that generated the posterior draws. The
+`ordinate` keyword of [`MetropolisHastings`](@ref) gives a separate proposal for the estimate, in
+one or more blocks.
+
 ## Several blocks and latent data
 
 With the blocks ``\theta_1, \dots, \theta_B`` and latent data ``z``, the posterior ordinate factors as

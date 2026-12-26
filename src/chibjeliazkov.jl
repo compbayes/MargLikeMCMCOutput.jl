@@ -60,7 +60,8 @@ holds the blocks `1, …, r-1` fixed at `θ*`. The factor for block `r` is estim
   1995).
 - the average of `α(θᵣ, θᵣ*) q(θᵣ, θᵣ*)` over run `r`, divided by the average of `α(θᵣ*, θᵣ')`
   over run `r+1` with `θᵣ'` drawn from the proposal `q(θᵣ*, ·)`, if it has a Metropolis-Hastings
-  step.
+  step. The proposal `q`, also in `α`, is the `ordinate` of the [`MetropolisHastings`](@ref) step,
+  which may differ from the proposal that the sampler uses.
 
 Each run uses `ndraws` draws after `burnin`, so `ndraws` is both `M` and `J` in the paper.
 
@@ -80,8 +81,51 @@ Returns a [`ChibJeliazkovEstimate`](@ref).
 function chibjeliazkov(rng::AbstractRNG, model::MCMCModel, data, prior, init::NamedTuple;
         ndraws = 10_000, burnin = 1_000, lags::Union{Nothing,Integer} = nothing,
         θstar = posteriormean)
-    θstar = evaluationpoint(θstar, rng, model, data, prior, init; ndraws, burnin)
+    if !(θstar isa NamedTuple)
+        draws = mcmc(rng, model, data, prior, init; ndraws, burnin)
+        θstar = evaluationpoint(θstar, draws, model, data, prior)
+    end
     lognum, logden = ordinateterms(rng, model, data, prior, merge(init, θstar); ndraws, burnin)
+    return marginallikelihood(model, data, prior, θstar, lognum, logden, lags)
+end
+
+"""
+    chibjeliazkov([rng], model::MCMCModel, data, prior, draws::AbstractVector{<:NamedTuple};
+                  lags = nothing, θstar = posteriormean)
+
+Estimate the log marginal likelihood of `model` from existing posterior `draws`, for example from
+another sampler or package. Each draw is a `NamedTuple` with the value of the block, as returned by
+[`mcmc`](@ref).
+
+This is only possible for models with one parameter block and no latent variables, since other models
+need reduced runs. The `proposal` of the block is not used, only its `ordinate`. The denominator uses
+as many draws from it as there are posterior draws. The draws should be in the order in which they
+were simulated, since the numerical standard error depends on their autocorrelation.
+"""
+function chibjeliazkov(rng::AbstractRNG, model::MCMCModel, data, prior,
+        draws::AbstractVector{<:NamedTuple}; lags::Union{Nothing,Integer} = nothing,
+        θstar = posteriormean)
+    if length(model.blocks) != 1 || !isempty(model.latents)
+        throw(ArgumentError("existing draws can only be used with one parameter block and no latent variables"))
+    end
+    θstar = evaluationpoint(θstar, draws, model, data, prior)
+    block = only(keys(model.blocks))
+    step = ordinatestep(model.blocks[block])
+    lognum = [lognumerator(step, block, draw, θstar, data, prior) for draw in draws]
+    logden = [logdenominator(rng, step, block, θstar, data, prior) for _ in draws]
+    return marginallikelihood(model, data, prior, θstar, stack([lognum]), stack([logden]), lags)
+end
+
+chibjeliazkov(model::MCMCModel, args...; kwargs...) =
+    chibjeliazkov(default_rng(), model, args...; kwargs...)
+
+evaluationpoint(θstar::NamedTuple, draws, model, data, prior) = θstar
+evaluationpoint(point, draws, model, data, prior) =
+    point(draws, θ -> model.loglik(θ, data) + model.logprior(θ, prior))
+
+# The estimate from the terms in the numerators and denominators of the ordinates, which are
+# matrices with one row per draw and one column per block.
+function marginallikelihood(model, data, prior, θstar, lognum, logden, lags)
     lognumerators = logmean(lognum)
     logdenominators = logmean(logden)
     logordinates = lognumerators - logdenominators
@@ -97,15 +141,6 @@ function chibjeliazkov(rng::AbstractRNG, model::MCMCModel, data, prior, init::Na
         loglik, logprior, NamedTuple{blocks}(logordinates), θstar[blocks], errorterms)
 end
 
-chibjeliazkov(model::MCMCModel, args...; kwargs...) =
-    chibjeliazkov(default_rng(), model, args...; kwargs...)
-
-evaluationpoint(θstar::NamedTuple, args...; kwargs...) = θstar
-function evaluationpoint(point, rng, model, data, prior, init; kwargs...)
-    draws = mcmc(rng, model, data, prior, init; kwargs...)
-    return point(draws, θ -> model.loglik(θ, data) + model.logprior(θ, prior))
-end
-
 # The log of the average of each column of exp.(logh).
 logmean(logh) = vec(logsumexp(logh; dims = 1)) .- log(size(logh, 1))
 
@@ -114,6 +149,7 @@ logmean(logh) = vec(logsumexp(logh; dims = 1)) .- log(size(logh, 1))
 function ordinateterms(rng, model, data, prior, start; ndraws, burnin)
     names = keys(model.blocks)
     B = length(names)
+    steps = map(ordinatestep, model.blocks)
     lognum = zeros(ndraws, B)
     logden = zeros(ndraws, B)
     # Run r holds blocks 1, …, r-1 fixed at θ*. It gives the numerator for block r and the
@@ -122,8 +158,8 @@ function ordinateterms(rng, model, data, prior, start; ndraws, burnin)
     for r in 1:runs
         free = model.blocks[names[r:end]]
         terms = mcmc(rng, free, model.latents, data, prior, start; ndraws, burnin) do state
-            num = r <= B ? lognumerator(model.blocks[r], names[r], state, start, data, prior) : 0.0
-            den = r > 1 ? logdenominator(rng, model.blocks[r-1], names[r-1], state, data, prior) : 0.0
+            num = r <= B ? lognumerator(steps[r], names[r], state, start, data, prior) : 0.0
+            den = r > 1 ? logdenominator(rng, steps[r-1], names[r-1], state, data, prior) : 0.0
             (; num, den)
         end
         r <= B && (lognum[:, r] = [t.num for t in terms])
@@ -131,6 +167,10 @@ function ordinateterms(rng, model, data, prior, start; ndraws, burnin)
     end
     return lognum, logden
 end
+
+# The step whose acceptance probability and proposal density are used to estimate the ordinate.
+ordinatestep(conditional) = conditional
+ordinatestep(mh::MetropolisHastings) = MetropolisHastings(mh.ordinate; mh.logkernel)
 
 # Gibbs step: the full conditional density at θᵣ*, which needs no denominator.
 lognumerator(conditional, block, state, start, data, prior) =

@@ -88,6 +88,34 @@ MetropolisHastings(proposal; logkernel = (state, data, prior) -> ...)
 The `logkernel` is required in models with latent data, where it should be conditional on the latent
 data. If the proposal can give values outside the support, the log density must be `-Inf` there.
 
+### A separate proposal for the estimate
+
+The proposal that is used to estimate the posterior ordinate can differ from the one that generates
+the draws, and is then given as `ordinate`:
+
+```julia
+MetropolisHastings(randomwalk; ordinate = tailored)
+```
+
+Both are functions that you write. This is useful when the sampler has a poor proposal, or one that
+is cheap to compute, since a proposal close to the full conditional gives a more precise estimate.
+
+## Using existing draws
+
+In a model with one block and no latent data, the draws can come from any sampler, for example from
+another package. Give them in place of the starting values, as a vector with one `NamedTuple` per
+draw:
+
+```julia
+model = MCMCModel(blocks = (β = MetropolisHastings(tailored),); loglik, logprior)
+draws = [(β = β,) for β in eachcol(B)]        # B has one draw in each column
+chibjeliazkov(model, data, prior, draws)
+```
+
+The draws must be for the same parameterization as `loglik` and `logprior`. Models with several blocks
+or latent data need reduced runs, where some of the blocks are held fixed, so draws from the
+posterior are not enough. [Logit regression](@ref) has an example of both options.
+
 ## Latent data
 
 Models that are sampled with data augmentation give the updates of the latent variables in `latents`:

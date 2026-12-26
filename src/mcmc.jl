@@ -1,5 +1,5 @@
 """
-    MetropolisHastings(proposal; logkernel = nothing)
+    MetropolisHastings(proposal; ordinate = proposal, logkernel = nothing)
 
 A Metropolis-Hastings update of a block of the model.
 
@@ -7,17 +7,22 @@ A Metropolis-Hastings update of a block of the model.
   The returned object must support `rand` and a properly normalized `logpdf`. The current value
   of the block is in `state`: a random walk proposal is centered on it, and an independence
   proposal ignores it.
+- `ordinate`: the proposal that [`chibjeliazkov`](@ref) uses to estimate the posterior ordinate of
+  the block, a function of the same form. It does not affect the sampling. The default is to use
+  the same proposal for both.
 - `logkernel`: the log of the full conditional density of the block, up to a constant that does
   not depend on the block, as a function `(state, data, prior) -> Real`. Return `-Inf` outside
   the support. The default is the log-likelihood plus the log prior of the model, which is only
   correct for models without latent variables.
 """
-struct MetropolisHastings{P,K}
+struct MetropolisHastings{P,O,K}
     proposal::P
+    ordinate::O
     logkernel::K
 end
 
-MetropolisHastings(proposal; logkernel = nothing) = MetropolisHastings(proposal, logkernel)
+MetropolisHastings(proposal; ordinate = proposal, logkernel = nothing) =
+    MetropolisHastings(proposal, ordinate, logkernel)
 
 """
     MCMCModel(; blocks, loglik, logprior, latents = (;))
@@ -52,7 +57,7 @@ function MCMCModel(; blocks, loglik, logprior, latents = (;))
     if !isempty(latents) && any(needskernel, (blocks..., latents...))
         throw(ArgumentError("in a model with latent variables, every MetropolisHastings needs a logkernel"))
     end
-    blocks = map(u -> needskernel(u) ? MetropolisHastings(u.proposal, posteriorkernel) : u, blocks)
+    blocks = map(u -> needskernel(u) ? MetropolisHastings(u.proposal, u.ordinate, posteriorkernel) : u, blocks)
     return MCMCModel(blocks, latents, loglik, logprior)
 end
 

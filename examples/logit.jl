@@ -103,3 +103,24 @@ function factors(model)
     return [round(inefficiency(x); digits = 1) for x in eachrow(stack(draw.β for draw in draws))]
 end
 (tailored = factors(tailored), randomwalk = factors(randomwalk))
+
+# ## Different proposals for sampling and estimation
+#
+# The proposal that is used to estimate the posterior ordinate does not have to be the one that
+# generated the draws. Here the posterior is sampled with the random walk, and the ordinate is
+# estimated with the tailored proposal.
+
+separate = MCMCModel(;
+    blocks = (β = MetropolisHastings((state, data, prior) -> MvTDist(15, state.β, 2.38^2 / 8 * V);
+        ordinate = (state, data, prior) -> MvTDist(15, m, V)),),
+    loglik, logprior)
+chibjeliazkov(rng, separate, data, prior, init; ndraws = 20_000, lags = 40)
+
+# The numerical standard error is much smaller than when the random walk is used for both, but larger
+# than when the tailored proposal is, since the draws are still those of the inefficient sampler.
+#
+# This model has one block and no latent data, so the estimate can also be computed from existing
+# draws, which could come from any sampler:
+
+draws = mcmc(rng, randomwalk, data, prior, init; ndraws = 20_000, burnin = 1_000)
+chibjeliazkov(rng, tailored, data, prior, draws; lags = 40)

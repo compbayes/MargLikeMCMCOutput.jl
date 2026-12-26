@@ -12,7 +12,10 @@ likelihood identity `ln m(y) = ln f(y|θ*) + ln π(θ*) - ln π(θ*|y)`.
   one per block. Their sum is the log posterior ordinate `ln π(θ*|y)`.
 - `θstar`: the point `θ*` at which the identity is evaluated.
 - `errorterms`: one term per draw. By the delta method, the Monte Carlo error of `logmarglik` is
-  minus the error of their mean, so the NSE is the standard error of that mean.
+  minus the error of their mean, so the NSE is the standard error of that mean. [`pairednse`](@ref)
+  uses them to combine estimates from runs with common random numbers.
+- `lags`: the spectral density estimate in the NSE: `nothing` for the autoregression, or the number
+  of lags of a Newey-West estimate.
 """
 struct ChibJeliazkovEstimate{T<:NamedTuple,O<:NamedTuple}
     logmarglik::Float64
@@ -22,6 +25,7 @@ struct ChibJeliazkovEstimate{T<:NamedTuple,O<:NamedTuple}
     logordinates::O
     θstar::T
     errorterms::Vector{Float64}
+    lags::Union{Nothing,Int}
 end
 
 Base.show(io::IO, e::ChibJeliazkovEstimate) = print(io,
@@ -138,7 +142,7 @@ function marginallikelihood(model, data, prior, θstar, lognum, logden, lags)
 
     blocks = keys(model.blocks)
     return ChibJeliazkovEstimate(loglik + logprior - sum(logordinates), meannse(errorterms, lags),
-        loglik, logprior, NamedTuple{blocks}(logordinates), θstar[blocks], errorterms)
+        loglik, logprior, NamedTuple{blocks}(logordinates), θstar[blocks], errorterms, lags)
 end
 
 # The log of the average of each column of exp.(logh).
@@ -188,4 +192,39 @@ end
 function logdenominator(rng, mh::MetropolisHastings, block, state, data, prior)
     proposed = setblock(state, block, rand(rng, mh.proposal(state, data, prior)))
     return logacceptance(mh, block, state, proposed, data, prior)
+end
+
+"""
+    pairednse(coefficients, estimates::AbstractVector{<:ChibJeliazkovEstimate})
+
+The numerical standard error of the linear combination `∑ₖ cₖ ln m̂ₖ` of estimates from runs with
+common random numbers: every run started from the same random number state, so that draw `g` of one
+run and draw `g` of another used the same random numbers. Their errors are then correlated, and the
+NSEs of the estimates do not add in quadrature.
+
+The combination is formed draw by draw, `∑ₖ cₖ uₖ⁽ᵍ⁾`, from the `errorterms` `uₖ` of the estimates, and
+the NSE is the standard error of its mean, with the same spectral density estimate (`lags`) as in the
+estimates' own NSEs. For one estimate and `coefficients = [1]`, it is the estimate's own `nse`.
+
+The estimates need the same number of draws and the same `lags`. The NSE assumes that the paired
+terms are correlated only at short lags. This fails if the runs fall out of step, for example because
+a rejection sampler takes more random numbers in one of them.
+
+# Examples
+The log predictive density `ln m̂(y) − ln m̂(y_train)` from the same random number state:
+```julia
+full = chibjeliazkov(copy(rng), model, y, prior, init; θstar)
+training = chibjeliazkov(copy(rng), model, y_train, prior, init; θstar)
+pairednse([1, -1], [full, training])
+```
+"""
+function pairednse(coefficients, estimates::AbstractVector{<:ChibJeliazkovEstimate})
+    length(coefficients) == length(estimates) ||
+        throw(ArgumentError("there must be one coefficient per estimate"))
+    allequal(length(e.errorterms) for e in estimates) ||
+        throw(ArgumentError("the estimates must have the same number of draws"))
+    allequal(e.lags for e in estimates) ||
+        throw(ArgumentError("the estimates must have the same lags"))
+    combined = sum(c * e.errorterms for (c, e) in zip(coefficients, estimates))
+    return meannse(combined, first(estimates).lags)
 end

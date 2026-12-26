@@ -174,6 +174,41 @@ end
             latents = (z = z_conditional,), loglik, logprior)
     end
 
+    @testset "pairednse: estimates from common random numbers" begin
+        # yᵢ ~ N(μ, 1) with μ ~ N(0, 1/κ), and a proposal tailored to the data of each run
+        y, κ = randn(Xoshiro(5), 20) .+ 1, 0.5
+        training = y[1:19]
+        logm(y) = logpdf(MvNormal(zeros(length(y)), I + fill(1 / κ, length(y), length(y))), y)
+        tailored(state, y, κ) = sum(y) / (length(y) + κ) + 1 / sqrt(length(y) + κ) * TDist(5)
+        model = MCMCModel(
+            blocks = (μ = MetropolisHastings(tailored),),
+            loglik = (θ, y) -> sum(logpdf.(Normal(θ.μ, 1), y)),
+            logprior = (θ, κ) -> logpdf(Normal(0, 1 / sqrt(κ)), θ.μ),
+        )
+        θstar = (μ = mean(y),)
+        estimate(seed, y; ndraws = 500, kwargs...) =
+            chibjeliazkov(Xoshiro(seed), model, y, κ, θstar; ndraws, burnin = 100, θstar, kwargs...)
+
+        full, train = estimate(1, y), estimate(1, training)
+        @test pairednse([1], [full]) ≈ full.nse
+        @test isnothing(full.lags)
+
+        # The paired NSE matches the spread of the differences, and is well below the NSE that the same
+        # estimates would have from independent runs
+        pairs = [[estimate(s, y), estimate(s, training)] for s in 1:300]
+        differences = [f.logmarglik - t.logmarglik for (f, t) in pairs]
+        paired = sqrt(mean(pairednse([1, -1], p)^2 for p in pairs))
+        independent = sqrt(mean(f.nse^2 + t.nse^2 for (f, t) in pairs))
+        @test paired ≈ std(differences) rtol = 0.2
+        @test paired < 0.5 * independent
+        @test abs(mean(differences) - (logm(y) - logm(training))) < 4 * std(differences) / sqrt(300)
+
+        @test_throws ArgumentError pairednse([1], [full, train])
+        @test_throws ArgumentError pairednse([1, -1], [full, estimate(1, training; ndraws = 400)])
+        @test_throws ArgumentError pairednse([1, -1], [full, estimate(1, training; lags = 20)])
+        @test pairednse([1], [estimate(1, y; lags = 20)]) ≈ estimate(1, y; lags = 20).nse
+    end
+
     @testset "spectral density at frequency zero" begin
         rng = Xoshiro(7)
         iid = randn(rng, 100_000)

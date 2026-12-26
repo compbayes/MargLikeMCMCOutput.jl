@@ -26,6 +26,6 @@ include("nse.jl")
 export inefficiency
 
 include("chibjeliazkov.jl")
-export chibjeliazkov, ChibJeliazkovEstimate, posteriormean, posteriormode
+export chibjeliazkov, ChibJeliazkovEstimate, pairednse, posteriormean, posteriormode
 
 end

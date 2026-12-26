@@ -21,6 +21,7 @@ inefficiency
 ```@docs
 chibjeliazkov
 ChibJeliazkovEstimate
+pairednse
 posteriormean
 posteriormode
 ```

@@ -127,6 +127,32 @@ far beyond lag ``m``.
 The standard error measures the variation of the estimate over repeated simulations with
 ``\theta^*`` fixed.
 
+### Estimates from common random numbers
+
+A difference of log marginal likelihoods for heavily overlapping data, such as
+``\ln \hat m(y) - \ln \hat m(y_{1:t})``, can be much more accurate if both runs start from the same
+random number state. Their errors are then positively correlated and partly cancel, but their standard
+errors no longer add in quadrature. [`pairednse`](@ref) gives the numerical standard error of any
+linear combination ``\sum_k c_k \ln \hat m_k`` of such estimates. The combination is formed draw by
+draw, ``\sum_k c_k u_k^{(g)}``, and its standard error is that of the mean of this one series.
+
+How much there is to gain depends on the proposal, since the two chains have to accept nearly the same
+moves. The table has the standard deviation of ``\ln \hat m(y) - \ln \hat m(y_{\text{train}})`` over 150
+repetitions with 2000 draws, for the data in [Logit regression](@ref) with the last observations left
+out. All estimates are evaluated at the posterior mode for the full data.
+
+| Proposal | Random numbers | 1 left out | 10 left out | 50 left out |
+|:--|:--|--:|--:|--:|
+| Random walk | common | 0.36 | 0.36 | 0.45 |
+| Tailored to the full data in both runs | common | 0.0074 | 0.028 | 0.34 |
+| Tailored to the training data in both runs | common | 0.0076 | 0.024 | 0.11 |
+| Tailored to the data of each run | common | 0.0015 | 0.0031 | 0.0097 |
+| Tailored to the data of each run | independent | 0.026 | 0.026 | 0.024 |
+
+A proposal that is tailored to the data of each run is by far the best. A proposal tailored to the full
+data is too narrow for the training data, which have a wider posterior. For the random walk, the two
+chains drift apart as soon as one of them accepts a move that the other rejects.
+
 ## When the sampler does not mix
 
 The estimator assumes that the sampler explores the whole posterior. If the posterior has several

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Poisson random effects model · MargLikeMCMCOutput.jl</title><meta name="title" content="Poisson random effects model · MargLikeMCMCOutput.jl"/><meta property="og:title" content="Poisson random effects model · MargLikeMCMCOutput.jl"/><meta property="twitter:title" content="Poisson random effects model · MargLikeMCMCOutput.jl"/><meta name="description" content="Documentation for MargLikeMCMCOutput.jl."/><meta property="og:description" content="Documentation for MargLikeMCMCOutput.jl."/><meta property="twitter:description" content="Documentation for MargLikeMCMCOutput.jl."/><meta property="og:url" content="https://compbayes.github.io/MargLikeMCMCOutput.jl/examples/epilepsy/"/><meta property="twitter:url" content="https://compbayes.github.io/MargLikeMCMCOutput.jl/examples/epilepsy/"/><link rel="canonical" href="https://compbayes.github.io/MargLikeMCMCOutput.jl/examples/epilepsy/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">MargLikeMCMCOutput.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../method/">Method</a></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="../logit/">Logit regression</a></li><li><a class="tocitem" href="../cd4/">Longitudinal model</a></li><li class="is-active"><a class="tocitem" href>Poisson random effects model</a><ul class="internal"><li><a class="tocitem" href="#Data"><span>Data</span></a></li><li><a class="tocitem" href="#Model"><span>Model</span></a></li><li><a class="tocitem" href="#Tailored-proposals"><span>Tailored proposals</span></a></li><li><a class="tocitem" href="#Likelihood"><span>Likelihood</span></a></li><li><a class="tocitem" href="#Marginal-likelihood"><span>Marginal likelihood</span></a></li></ul></li></ul></li><li><a class="tocitem" href="../../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Examples</a></li><li class="is-active"><a href>Poisson random effects model</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Poisson random effects model</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/compbayes/MargLikeMCMCOutput.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/compbayes/MargLikeMCMCOutput.jl/blob/main/examples/epilepsy.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Poisson-random-effects-model"><a class="docs-heading-anchor" href="#Poisson-random-effects-model">Poisson random effects model</a><a id="Poisson-random-effects-model-1"></a><a class="docs-heading-anchor-permalink" href="#Poisson-random-effects-model" title="Permalink"></a></h1><p>This example replicates Section 3.3 of Chib and Jeliazkov (2001): a Poisson regression with random effects for repeated seizure counts. Neither <span>$\beta$</span> nor the random effects have tractable full conditionals, so both are updated by Metropolis-Hastings steps, and the likelihood itself has to be estimated.</p><pre><code class="language-julia hljs">using MargLikeMCMCOutput, Distributions, LinearAlgebra, Random, Statistics
+using LogExpFunctions: logsumexp</code></pre><h2 id="Data"><a class="docs-heading-anchor" href="#Data">Data</a><a id="Data-1"></a><a class="docs-heading-anchor-permalink" href="#Data" title="Permalink"></a></h2><p>The number of epileptic seizures for 59 patients (Diggle, Liang and Zeger, 1995; Thall and Vail, 1990). The columns are the counts in a baseline period of eight weeks and in four subsequent periods of two weeks, and an indicator for treatment with the drug progabide. As in the paper, patient 49 is removed.</p><pre><code class="language-julia hljs">epilepsy = [
+    11 5 3 3 3 0;  11 3 5 3 3 0;  6 2 4 0 5 0;  8 4 4 1 4 0
+    66 7 18 9 21 0;  27 5 2 8 7 0;  12 6 4 0 2 0;  52 40 20 23 12 0
+    23 5 6 6 5 0;  10 14 13 6 0 0;  52 26 12 6 22 0;  33 12 6 8 5 0
+    18 4 4 6 2 0;  42 7 9 12 14 0;  87 16 24 10 9 0;  50 11 0 0 5 0
+    18 0 0 3 3 0;  111 37 29 28 29 0;  18 3 5 2 5 0;  20 3 0 6 7 0
+    12 3 4 3 4 0;  9 3 4 3 4 0;  17 2 3 3 5 0;  28 8 12 2 8 0
+    55 18 24 76 25 0;  9 2 1 2 1 0;  10 3 1 4 2 0;  47 13 15 13 12 0
+    76 11 14 9 8 1;  38 8 7 9 4 1;  19 0 4 3 0 1;  10 3 6 1 3 1
+    19 2 6 7 4 1;  24 4 3 1 3 1;  31 22 17 19 16 1;  14 5 4 7 4 1
+    11 2 4 0 4 1;  67 3 7 7 7 1;  41 4 18 2 5 1;  7 2 1 1 0 1
+    22 0 2 4 0 1;  13 5 4 0 3 1;  46 11 14 25 15 1;  36 10 5 3 8 1
+    38 19 7 6 7 1;  7 1 1 2 4 1;  36 6 10 8 8 1;  11 2 1 0 0 1
+    151 102 65 72 63 1;  22 4 3 2 4 1;  42 8 6 5 7 1;  32 1 3 1 5 1
+    56 18 11 28 13 1;  24 6 3 4 0 1;  16 3 5 4 3 1;  22 1 23 19 8 1
+    25 2 3 0 1 1;  13 0 0 0 0 1;  12 1 4 3 2 1
+][1:59 .!= 49, :]
+data = (Y = Matrix(epilepsy[:, 1:5]&#39;), treated = epilepsy[:, 6])
+n = length(data.treated)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">58</code></pre><h2 id="Model"><a class="docs-heading-anchor" href="#Model">Model</a><a id="Model-1"></a><a class="docs-heading-anchor-permalink" href="#Model" title="Permalink"></a></h2><p>The count for patient <span>$i$</span> in period <span>$t = 0, \dots, 4$</span> is Poisson with</p><p class="math-container">\[\ln \lambda_{it} = \ln \tau_{it} + \beta_1 x_{it1} + \beta_2 x_{it1} x_{it2} + b_{i1} + b_{i2} x_{it2},
+\qquad b_i \sim N(\eta, D),\]</p><p>where <span>$x_{it1}$</span> is the indicator for treatment, <span>$x_{it2}$</span> is zero for the baseline period and one otherwise, and <span>$\tau_{it}$</span> is the length of the period in weeks. With <span>$W$</span> the matrix with rows <span>$(1, x_{it2})$</span>, the log intensities of patient <span>$i$</span> are <span>$\ln\tau + W(x_{i1}\beta + b_i)$</span>. The priors are <span>$\beta \sim N(0, 100 I)$</span>, <span>$\eta \sim N(0, 100 I)$</span> and <span>$D^{-1} \sim W(4, I)$</span>.</p><pre><code class="language-julia hljs">offset = log.([8, 2, 2, 2, 2])
+W = [1.0 0; 1 1; 1 1; 1 1; 1 1]
+prior = (β = MvNormal(zeros(2), 100.0I), η = MvNormal(zeros(2), 100.0I), Dinv = Wishart(4, Matrix(1.0I(2))))
+
+poisson_loglik(y, logλ) = sum(logpdf.(Poisson.(exp.(logλ)), y))</code></pre><h2 id="Tailored-proposals"><a class="docs-heading-anchor" href="#Tailored-proposals">Tailored proposals</a><a id="Tailored-proposals-1"></a><a class="docs-heading-anchor-permalink" href="#Tailored-proposals" title="Permalink"></a></h2><p>The proposals for <span>$\beta$</span> and for each <span>$b_i$</span> are multivariate <span>$t$</span> distributions with 15 degrees of freedom, centered at the mode of the full conditional and with the inverse of the negative Hessian as scale matrix. Both full conditionals are the posterior in a Poisson regression with a normal prior <span>$N(m, P^{-1})$</span> for the coefficients, so one function with Newton&#39;s method covers both.</p><pre><code class="language-julia hljs">function tailored(y, X, offset, m, P)
+    β = X \ (log.(y .+ 0.5) - offset)
+    while true
+        λ = exp.(offset + X * β)
+        V = inv(Symmetric(X&#39; * (λ .* X) + P))
+        Δ = V * (X&#39; * (y - λ) - P * (β - m))
+        β += Δ
+        norm(Δ) &lt; 1e-8 &amp;&amp; return MvTDist(15, β, Matrix(V))
+    end
+end</code></pre><p>The full conditional of <span>$\beta$</span> depends on the data for the treated patients only.</p><pre><code class="language-julia hljs">function β_proposal(state, data, prior)
+    treated = findall(==(1), data.treated)
+    y = vec(data.Y[:, treated])
+    offsets = vec(offset .+ W * state.b[:, treated])
+    return tailored(y, repeat(W, length(treated)), offsets, mean(prior.β), invcov(prior.β))
+end
+
+logλ(β, b, treated) = offset + W * (treated * β + b)
+
+β_logkernel(state, data, prior) = logpdf(prior.β, state.β) +
+    sum(poisson_loglik(data.Y[:, i], logλ(state.β, state.b[:, i], data.treated[i])) for i in 1:n)</code></pre><p>The random effects <span>$b_1, \dots, b_n$</span> are independent given the parameters, and each is accepted or rejected on its own. The model takes any object with a <code>rand</code> as the update of a latent variable, so we write one that makes these <span>$n$</span> steps from the current state.</p><pre><code class="language-julia hljs">struct RandomEffectsStep{S,D}
+    state::S
+    data::D
+end
+
+b_logkernel(b, i, θ, data) = logpdf(MvNormalCanon(θ.Dinv * θ.η, θ.Dinv), b) +
+    poisson_loglik(data.Y[:, i], logλ(θ.β, b, data.treated[i]))
+
+b_proposal(i, θ, data) = tailored(data.Y[:, i], W, logλ(θ.β, zeros(2), data.treated[i]), θ.η, θ.Dinv)
+
+function Base.rand(rng::AbstractRNG, step::RandomEffectsStep)
+    (; state, data) = step
+    return stack(1:n) do i
+        q = b_proposal(i, state, data)
+        current, proposed = state.b[:, i], rand(rng, q)
+        logratio = b_logkernel(proposed, i, state, data) - b_logkernel(current, i, state, data) +
+            logpdf(q, current) - logpdf(q, proposed)
+        log(rand(rng)) &lt; logratio ? proposed : current
+    end
+end</code></pre><p>The full conditionals of <span>$\eta$</span> and <span>$D^{-1}$</span> are the usual conjugate ones.</p><pre><code class="language-julia hljs">function η_conditional(state, data, prior)
+    M = inv(Symmetric(invcov(prior.η) + n * state.Dinv))
+    return MvNormal(M * state.Dinv * vec(sum(state.b; dims = 2)), M)
+end
+
+function Dinv_conditional(state, data, prior)
+    ρ₀, S₀ = params(prior.Dinv)
+    e = state.b .- state.η
+    return Wishart(ρ₀ + n, Matrix(Symmetric(inv(inv(S₀) + e * e&#39;))))
+end</code></pre><h2 id="Likelihood"><a class="docs-heading-anchor" href="#Likelihood">Likelihood</a><a id="Likelihood-1"></a><a class="docs-heading-anchor-permalink" href="#Likelihood" title="Permalink"></a></h2><p>The likelihood has the random effects integrated out,</p><p class="math-container">\[f(y \mid \beta, \eta, D) = \prod_{i=1}^{n} \int \phi(b_i \mid \eta, D)\, f(y_i \mid \beta, b_i)\, db_i,\]</p><p>and each integral is estimated by importance sampling, with the tailored <span>$t$</span> distribution as importance density. The likelihood is only evaluated once, at <span>$\theta^*$</span>, so we can afford many draws.</p><pre><code class="language-julia hljs">function importance_loglik(rng, θ, data; ndraws = 10_000)
+    logintegrals = map(1:n) do i
+        q = b_proposal(i, θ, data)
+        logweights = [(b = rand(rng, q); b_logkernel(b, i, θ, data) - logpdf(q, b)) for _ in 1:ndraws]
+        logsumexp(logweights) - log(ndraws)
+    end
+    return sum(logintegrals)
+end</code></pre><h2 id="Marginal-likelihood"><a class="docs-heading-anchor" href="#Marginal-likelihood">Marginal likelihood</a><a id="Marginal-likelihood-1"></a><a class="docs-heading-anchor-permalink" href="#Marginal-likelihood" title="Permalink"></a></h2><p>The posterior ordinate is decomposed as</p><p class="math-container">\[\pi(D^{-1*}, \beta^*, \eta^* \mid y) = \pi(D^{-1*} \mid y)\, \pi(\beta^* \mid y, D^*)\,
+  \pi(\eta^* \mid y, D^*, \beta^*).\]</p><pre><code class="language-julia hljs">rng = Xoshiro(2001)
+model = MCMCModel(
+    blocks = (Dinv = Dinv_conditional,
+        β = MetropolisHastings(β_proposal; logkernel = β_logkernel),
+        η = η_conditional),
+    latents = (b = (state, data, prior) -&gt; RandomEffectsStep(state, data),),
+    loglik = (θ, data) -&gt; importance_loglik(rng, θ, data),
+    logprior = (θ, prior) -&gt; logpdf(prior.Dinv, θ.Dinv) + logpdf(prior.β, θ.β) + logpdf(prior.η, θ.η),
+)</code></pre><p>The update of the random effects depends on their current value, so they need starting values too.</p><pre><code class="language-julia hljs">init = (Dinv = Matrix(1.0I(2)), β = zeros(2), η = zeros(2), b = zeros(2, n))
+estimate = chibjeliazkov(rng, model, data, prior, init; ndraws = 10_000, burnin = 1_000, lags = 40)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">ChibJeliazkovEstimate(log marginal likelihood = -915.315, NSE = 0.077)</code></pre><p>The paper reports -915.23, with a numerical standard error of approximately 0.1. The numerical standard error here is for the posterior ordinate. The standard deviation of the importance sampling estimate of the log-likelihood is about 0.01, so it adds very little.</p><p>The log ordinates of the three blocks and the point <span>$\theta^*$</span>, the posterior mean, are</p><pre><code class="language-julia hljs">estimate.logordinates, estimate.θstar</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">((Dinv = -1.4751500290594155, β = 1.7777408744124568, η = 3.135566694686517), (Dinv = [2.252562801904785 -0.18136944963031187; -0.18136944963031187 4.475575994115221], β = [0.0013644177644355688, -0.3324337625810539], η = [1.0649509602647176, -0.003122320405975546]))</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../cd4/">« Longitudinal model</a><a class="docs-footer-nextpage" href="../../api/">API »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 23:28">Monday 28 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
